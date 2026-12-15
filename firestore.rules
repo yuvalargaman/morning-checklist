@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Security rules for the morning checklist's family rooms.
+// Paste this whole file into Firebase console > Firestore Database > Rules, then press Publish.
+//
+// What they allow:
+// - Opening one room by its exact code (the family link). Listing all rooms is blocked,
+//   so the only way in is knowing the code.
+// - Creating and updating a room, but only with the fields the app uses, in the shapes it
+//   writes, with size limits.
+// - No deleting rooms from the app.
+// Everything else in the database is closed. Unlike test mode, these rules do not expire.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /rooms/{roomId} {
+      allow get: if isRoomCode(roomId);
+      allow list: if false;
+      allow create: if isRoomCode(roomId)
+        && request.resource.data.keys().hasOnly(roomFields())
+        && fieldsOk(request.resource.data, request.resource.data.keys().toSet());
+      allow update: if isRoomCode(roomId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(roomFields())
+        && fieldsOk(request.resource.data, request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+
+  // Letters and digits only: 5 characters for the first rooms, 10 for new ones.
+  function isRoomCode(id) {
+    return id.matches('^[A-Z0-9]{3,20}$');
+  }
+
+  function roomFields() {
+    return ['theme', 'departureTime', 'rewardTitle', 'history', 'skips', 'items', 'updatedAt'];
+  }
+
+  // Checks only the fields in `keys` (all of them on create, the changed ones on update).
+  function fieldsOk(d, keys) {
+    return (!keys.hasAny(['theme']) || d.theme in ['stranger', 'wednesday', 'kupa', 'mentalist'])
+      && (!keys.hasAny(['departureTime']) || (d.departureTime is string && d.departureTime.matches('^[0-9]{2}:[0-9]{2}$')))
+      && (!keys.hasAny(['rewardTitle']) || (d.rewardTitle is string && d.rewardTitle.size() <= 100))
+      && (!keys.hasAny(['history']) || (d.history is map && d.history.size() <= 3000))
+      && (!keys.hasAny(['skips']) || (d.skips is map && d.skips.size() <= 3000))
+      && (!keys.hasAny(['items']) || itemsOk(d.items))
+      && (!keys.hasAny(['updatedAt']) || d.updatedAt is number);
+  }
+
+  function itemsOk(items) {
+    return items is map
+      && items.keys().hasOnly(['morning', 'evening'])
+      && (!('morning' in items) || (items.morning is list && items.morning.size() <= 100))
+      && (!('evening' in items) || (items.evening is list && items.evening.size() <= 100));
+  }
+}
