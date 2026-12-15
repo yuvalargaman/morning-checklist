@@ -832,6 +832,158 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* =========================================
+8. CHECKLIST EDITING (REORDER / ADD / REMOVE)
+       ========================================= */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 30px;
+    }
+
+    .list-toolbar-hint {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-edit-list.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .task-item.editing {
+      cursor: default;
+      gap: 8px;
+      padding-inline-start: 6px;
+    }
+
+    .task-item.editing:active {
+      transform: none;
+    }
+
+    .task-item.muted {
+      opacity: 0.5;
+    }
+
+    .task-item.dragging {
+      position: relative;
+      z-index: 5;
+      opacity: 1;
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      transform: scale(1.02);
+    }
+
+    .drag-handle {
+      width: 38px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .task-item.dragging .drag-handle {
+      cursor: grabbing;
+      color: var(--accent);
+    }
+
+    .sched-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 18px 8px;
+    }
+
+    .btn-add-item {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .choice-btn,
+    .day-chip {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-btn.active,
+    .day-chip.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .day-chips {
+      display: none;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .day-chips.open {
+      display: grid;
+    }
+
+    .btn-full.danger {
+      color: var(--status-red);
+      border-color: var(--status-red);
+      background: transparent;
+    }
   </style>
 </head>
 <body data-theme="kupa">
@@ -895,8 +1047,15 @@
     <!-- CELEBRATION BANNER (100% SHIFT COMPLETE) -->
     <div id="celebration-banner" class="celebration-banner"></div>
 
+    <!-- LIST TOOLBAR (EDIT MODE TOGGLE) -->
+    <div class="list-toolbar">
+      <span id="list-toolbar-hint" class="list-toolbar-hint"></span>
+      <button id="btn-toggle-list-edit" type="button" class="btn-edit-time btn-edit-list">✏️ עריכת רשימה</button>
+    </div>
+
     <!-- CHECKLIST STACK -->
     <main id="checklist-container" class="checklist-stack"></main>
+    <button id="btn-add-item" type="button" class="btn-add-item" style="display: none;">＋ הוספת משימה</button>
 
     <!-- 5. COMPACT WEEKLY TRACKER & REWARD CARD -->
     <section class="card" aria-label="מעקב שבועי ופרס">
@@ -950,6 +1109,42 @@
     </div>
   </div>
 
+  <!-- ADD / EDIT CHECKLIST ITEM MODAL -->
+  <div id="item-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="item-modal-title" class="modal-title">משימה חדשה</h2>
+        <button id="btn-close-item-modal" type="button" class="btn-close" aria-label="סגור">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-item-title">מה צריך לעשות?</label>
+        <input id="input-item-title" type="text" class="text-input" maxlength="40" placeholder="למשל: לקחת בגד ים" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-item-sub">שורת הסבר (לא חובה)</label>
+        <input id="input-item-sub" type="text" class="text-input" maxlength="70" placeholder="משפט קטן ומצחיק" />
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">מתי?</span>
+        <div class="choice-row">
+          <button type="button" class="choice-btn" data-sched="all">כל יום</button>
+          <button type="button" class="choice-btn" data-sched="days">ימים מסוימים</button>
+          <button type="button" class="choice-btn" data-sched="today">רק היום</button>
+        </div>
+        <div id="item-day-chips" class="day-chips"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-save-item" type="button" class="btn-full primary">שמור</button>
+        <button id="btn-skip-today" type="button" class="btn-full">להסתיר רק להיום</button>
+        <button id="btn-delete-item" type="button" class="btn-full danger">למחוק מהרשימה לגמרי</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast"></div>
 
@@ -971,7 +1166,8 @@
     };
 
     /* =========================================
-2. STATIC CHECKLIST DATA
+2. DEFAULT CHECKLIST DATA
+       (used until the family edits the list; edited lists live in state.items)
        ========================================= */
     const MORNING_ITEMS = [
       { id: 'm1', title: 'לקום', sub: 'לצאת מהמיטה לפני שהשמיכה חוטפת אותך' },
@@ -993,7 +1189,6 @@
       { id: 'e5', title: 'ללכת לישון', sub: 'לכבות אורות לפני שהמחר מתחיל' }
     ];
 
-    const TOTAL_DAILY = MORNING_ITEMS.length + EVENING_ITEMS.length; // 14
     const VALID_THEMES = ['stranger', 'wednesday', 'kupa', 'mentalist'];
     const DAY_LABELS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
     const LS_ROOM_KEY = 'family_checklist_room_code';
@@ -1012,8 +1207,52 @@
       theme: 'kupa',
       departureTime: '06:40',
       rewardTitle: 'לבחור סרט + פיצה',
-      history: {} // { "YYYY-MM-DD": ["m1", "m2", ...] }
+      history: {}, // { "YYYY-MM-DD": ["m1", "m2", ...] }
+      items: null, // null = default lists; else { morning: [item], evening: [item] }
+      skips: {} // { "YYYY-MM-DD": ["m3", ...] } items hidden for that day only
     };
+
+    /* Item shape: { id, title, sub, days?: [0-6] (weekdays, 0 = Sunday), date?: "YYYY-MM-DD" (one day only) }
+       No days and no date = every day. */
+    function sanitizeItemList(list) {
+      if (!Array.isArray(list)) return null;
+      const seen = new Set();
+      const out = [];
+      list.forEach((raw) => {
+        if (!raw || typeof raw.id !== 'string' || typeof raw.title !== 'string') return;
+        const id = raw.id.slice(0, 40);
+        const title = raw.title.trim().slice(0, 60);
+        if (!id || !title || seen.has(id)) return;
+        seen.add(id);
+        const item = { id, title, sub: typeof raw.sub === 'string' ? raw.sub.trim().slice(0, 100) : '' };
+        if (Array.isArray(raw.days)) {
+          const days = [...new Set(raw.days.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))].sort();
+          if (days.length > 0 && days.length < 7) item.days = days;
+        }
+        if (typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) item.date = raw.date;
+        out.push(item);
+      });
+      return out;
+    }
+
+    function sanitizeItems(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      const morning = sanitizeItemList(obj.morning);
+      const evening = sanitizeItemList(obj.evening);
+      if (!morning || !evening) return null;
+      return { morning, evening };
+    }
+
+    function sanitizeSkips(obj) {
+      const out = {};
+      if (!obj || typeof obj !== 'object') return out;
+      Object.keys(obj).forEach((key) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(key) && Array.isArray(obj[key])) {
+          out[key] = obj[key].filter((id) => typeof id === 'string');
+        }
+      });
+      return out;
+    }
 
     try {
       const cached = JSON.parse(localStorage.getItem(LS_STATE_KEY) || 'null');
@@ -1022,6 +1261,8 @@
         if (typeof cached.departureTime === 'string') state.departureTime = cached.departureTime;
         if (typeof cached.rewardTitle === 'string') state.rewardTitle = cached.rewardTitle;
         if (cached.history && typeof cached.history === 'object') state.history = cached.history;
+        state.items = sanitizeItems(cached.items);
+        state.skips = sanitizeSkips(cached.skips);
       }
     } catch {}
 
@@ -1056,7 +1297,7 @@
         const d = new Date(sunday);
         d.setDate(sunday.getDate() + i);
         const key = getLocalDateKey(d);
-        list.push({ label: DAY_LABELS[i], key, isToday: key === todayKey });
+        list.push({ label: DAY_LABELS[i], key, date: d, isToday: key === todayKey });
       }
       return list;
     }
@@ -1140,6 +1381,20 @@
       }
     }
 
+    // Full room document as written when a room is created or found empty.
+    // items is left out while the family still uses the default list.
+    function roomPayload() {
+      const payload = {
+        theme: state.theme,
+        departureTime: state.departureTime,
+        rewardTitle: state.rewardTitle,
+        history: state.history,
+        skips: state.skips
+      };
+      if (state.items) payload.items = state.items;
+      return payload;
+    }
+
     async function pushStateToCloud(partialFields) {
       saveLocalCache();
       if (!db || !currentRoomCode) return;
@@ -1149,10 +1404,15 @@
           updatedAt: Date.now()
         });
       } catch (err) {
+        // Doc missing: write the whole state. Dotted keys like "history.<date>" are
+        // already inside state and would become literal field names in setDoc, so drop them.
+        const flatFields = Object.fromEntries(
+          Object.entries(partialFields).filter(([key]) => !key.includes('.'))
+        );
         try {
           await setDoc(getRoomDocRef(currentRoomCode), {
-            ...state,
-            ...partialFields,
+            ...roomPayload(),
+            ...flatFields,
             updatedAt: Date.now()
           }, { merge: true });
         } catch (e) {
@@ -1188,10 +1448,7 @@
       if (createIfMissing) {
         try {
           await setDoc(ref, {
-            theme: state.theme,
-            departureTime: state.departureTime,
-            rewardTitle: state.rewardTitle,
-            history: state.history,
+            ...roomPayload(),
             updatedAt: Date.now()
           }, { merge: true });
         } catch (err) {
@@ -1215,14 +1472,14 @@
             if (data.history && typeof data.history === 'object') {
               state.history = data.history;
             }
+            // A room that never edited its list (or older app versions) has no items: use defaults.
+            state.items = sanitizeItems(data.items);
+            state.skips = sanitizeSkips(data.skips);
             saveLocalCache();
             renderAll();
           } else {
             setDoc(ref, {
-              theme: state.theme,
-              departureTime: state.departureTime,
-              rewardTitle: state.rewardTitle,
-              history: state.history,
+              ...roomPayload(),
               updatedAt: Date.now()
             }, { merge: true }).catch(() => {});
           }
@@ -1359,24 +1616,120 @@
       });
     }
 
+    /* ---------- Checklist helpers ---------- */
+    let editMode = false;
+    let dragState = null;
+    let pendingRender = false;
+
+    function getList(tab) {
+      if (state.items && Array.isArray(state.items[tab])) return state.items[tab];
+      return tab === 'morning' ? MORNING_ITEMS : EVENING_ITEMS;
+    }
+
+    function isScheduledOn(item, dateObj) {
+      if (item.date) return item.date === getLocalDateKey(dateObj);
+      if (Array.isArray(item.days)) return item.days.includes(dateObj.getDay());
+      return true;
+    }
+
+    function isSkippedOn(itemId, dateKey) {
+      return Array.isArray(state.skips[dateKey]) && state.skips[dateKey].includes(itemId);
+    }
+
+    // Items the checklist shows on a given date: scheduled that weekday/date and not hidden for that day.
+    function getItemsForDate(tab, dateObj = new Date()) {
+      const key = getLocalDateKey(dateObj);
+      return getList(tab).filter((item) => isScheduledOn(item, dateObj) && !isSkippedOn(item.id, key));
+    }
+
+    function describeSchedule(item) {
+      if (item.date) return 'רק היום';
+      if (Array.isArray(item.days)) return `ימים: ${item.days.map((d) => DAY_LABELS[d]).join(' ')}`;
+      return 'כל יום';
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function buildCheckCard(item, idx, isChecked) {
+      const card = el('div', `task-item${isChecked ? ' checked' : ''}`);
+      card.setAttribute('role', 'checkbox');
+      card.setAttribute('aria-checked', String(isChecked));
+      card.innerHTML = `
+        <div class="check-circle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+      `;
+      // Titles can be typed by family members, so they go in as text, never as HTML.
+      const text = el('div', 'task-text');
+      text.appendChild(el('div', 'task-title', `${idx + 1}. ${item.title}`));
+      if (item.sub) text.appendChild(el('div', 'task-sub', item.sub));
+      card.appendChild(text);
+      card.addEventListener('click', () => toggleItem(item.id));
+      return card;
+    }
+
+    function buildEditCard(item, now, todayKey) {
+      const skipped = isSkippedOn(item.id, todayKey);
+      const scheduled = isScheduledOn(item, now);
+      const card = el('div', `task-item editing${scheduled && !skipped ? '' : ' muted'}`);
+      card.dataset.id = item.id;
+
+      const handle = el('button', 'drag-handle', '☰');
+      handle.type = 'button';
+      handle.setAttribute('aria-label', 'גרירה לשינוי הסדר');
+      handle.addEventListener('pointerdown', (e) => startDrag(e, card));
+      card.appendChild(handle);
+
+      const text = el('div', 'task-text');
+      text.appendChild(el('div', 'task-title', item.title));
+      if (item.sub) text.appendChild(el('div', 'task-sub', item.sub));
+      let tag = describeSchedule(item);
+      if (skipped) tag += ' • מוסתר היום';
+      else if (!scheduled) tag += ' • לא היום';
+      text.appendChild(el('div', 'sched-tag', tag));
+      card.appendChild(text);
+
+      const editBtn = el('button', 'btn-edit-time', 'ערוך');
+      editBtn.type = 'button';
+      editBtn.addEventListener('click', () => openItemModal(item.id));
+      card.appendChild(editBtn);
+      return card;
+    }
+
     function renderChecklist() {
-      const todayKey = getLocalDateKey();
+      // A sync update mid-drag would rebuild the list under the finger; wait for the drop.
+      if (dragState) {
+        pendingRender = true;
+        return;
+      }
+
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
       const checkedToday = Array.isArray(state.history[todayKey]) ? state.history[todayKey] : [];
 
-      const morningDone = MORNING_ITEMS.filter((i) => checkedToday.includes(i.id)).length;
-      const eveningDone = EVENING_ITEMS.filter((i) => checkedToday.includes(i.id)).length;
+      const morningItems = getItemsForDate('morning', now);
+      const eveningItems = getItemsForDate('evening', now);
+      const morningDone = morningItems.filter((i) => checkedToday.includes(i.id)).length;
+      const eveningDone = eveningItems.filter((i) => checkedToday.includes(i.id)).length;
 
-      document.getElementById('count-morning').textContent = `${morningDone}/${MORNING_ITEMS.length}`;
-      document.getElementById('count-evening').textContent = `${eveningDone}/${EVENING_ITEMS.length}`;
+      document.getElementById('count-morning').textContent = `${morningDone}/${morningItems.length}`;
+      document.getElementById('count-evening').textContent = `${eveningDone}/${eveningItems.length}`;
 
       document.getElementById('tab-morning').classList.toggle('active', activeTab === 'morning');
       document.getElementById('tab-evening').classList.toggle('active', activeTab === 'evening');
 
-      const items = activeTab === 'morning' ? MORNING_ITEMS : EVENING_ITEMS;
+      const items = activeTab === 'morning' ? morningItems : eveningItems;
       const doneCount = activeTab === 'morning' ? morningDone : eveningDone;
 
       const banner = document.getElementById('celebration-banner');
-      if (doneCount === items.length) {
+      if (!editMode && items.length > 0 && doneCount === items.length) {
         banner.textContent = activeTab === 'morning'
           ? '🎉 אלופה! סיימת את כל משימות הבוקר!'
           : '🌙 לילה טוב! סגרת את כל משימות הערב!';
@@ -1385,31 +1738,28 @@
         banner.classList.remove('show');
       }
 
+      const editBtn = document.getElementById('btn-toggle-list-edit');
+      editBtn.textContent = editMode ? '✓ סיום עריכה' : '✏️ עריכת רשימה';
+      editBtn.classList.toggle('active', editMode);
+      document.getElementById('list-toolbar-hint').textContent = editMode ? 'גוררים ☰ כדי לשנות סדר' : '';
+      document.getElementById('btn-add-item').style.display = editMode ? 'block' : 'none';
+
       const container = document.getElementById('checklist-container');
       container.innerHTML = '';
 
+      if (editMode) {
+        const list = getList(activeTab).filter((i) => !i.date || i.date >= todayKey);
+        list.forEach((item) => container.appendChild(buildEditCard(item, now, todayKey)));
+        if (list.length === 0) container.appendChild(el('div', 'empty-state', 'הרשימה ריקה. אפשר להוסיף משימה למטה.'));
+        return;
+      }
+
       items.forEach((item, idx) => {
-        const isChecked = checkedToday.includes(item.id);
-        const card = document.createElement('div');
-        card.className = `task-item${isChecked ? ' checked' : ''}`;
-        card.setAttribute('role', 'checkbox');
-        card.setAttribute('aria-checked', String(isChecked));
-
-        card.innerHTML = `
-          <div class="check-circle">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          </div>
-          <div class="task-text">
-            <div class="task-title">${idx + 1}. ${item.title}</div>
-            <div class="task-sub">${item.sub}</div>
-          </div>
-        `;
-
-        card.addEventListener('click', () => toggleItem(item.id));
-        container.appendChild(card);
+        container.appendChild(buildCheckCard(item, idx, checkedToday.includes(item.id)));
       });
+      if (items.length === 0) {
+        container.appendChild(el('div', 'empty-state', 'אין משימות להיום 🎈 אפשר להוסיף ב״עריכת רשימה״'));
+      }
     }
 
     function renderWeekly() {
@@ -1427,9 +1777,12 @@
         const col = document.createElement('div');
         col.className = `day-col${day.isToday ? ' today' : ''}`;
 
+        const dueItems = [...getItemsForDate('morning', day.date), ...getItemsForDate('evening', day.date)];
+        const dueDone = dueItems.filter((i) => arr.includes(i.id)).length;
+
         let dotClass = 'day-dot';
         let dotText = '·';
-        if (pts >= TOTAL_DAILY) {
+        if (dueItems.length > 0 && dueDone >= dueItems.length) {
           dotClass += ' complete';
           dotText = '✓';
         } else if (pts > 0) {
@@ -1567,6 +1920,279 @@
       input.value = '';
       closeModal();
       showToast(`התחברתם ללוח ${code}`);
+    });
+
+    /* =========================================
+8b. CHECKLIST EDITING (REORDER / ADD / REMOVE)
+       ========================================= */
+    // Copies the default lists into state the first time anyone edits, and drops
+    // "today only" items from past days.
+    function ensureEditableItems() {
+      if (!state.items) {
+        state.items = {
+          morning: MORNING_ITEMS.map((i) => ({ ...i })),
+          evening: EVENING_ITEMS.map((i) => ({ ...i }))
+        };
+      }
+      const todayKey = getLocalDateKey();
+      ['morning', 'evening'].forEach((tab) => {
+        state.items[tab] = state.items[tab].filter((i) => !i.date || i.date >= todayKey);
+      });
+      return state.items;
+    }
+
+    function commitItems(message) {
+      pendingRender = false;
+      renderChecklist();
+      renderWeekly();
+      pushStateToCloud({ items: state.items });
+      if (message) showToast(message);
+    }
+
+    function newItemId() {
+      return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function setSkipToday(itemId, skip) {
+      const todayKey = getLocalDateKey();
+      const current = Array.isArray(state.skips[todayKey])
+        ? state.skips[todayKey].filter((id) => id !== itemId)
+        : [];
+      if (skip) current.push(itemId);
+      state.skips[todayKey] = current;
+      renderChecklist();
+      renderWeekly();
+      pushStateToCloud({ [`skips.${todayKey}`]: current });
+    }
+
+    // Edit mode toggle + add button
+    document.getElementById('btn-toggle-list-edit').addEventListener('click', () => {
+      editMode = !editMode;
+      renderChecklist();
+    });
+    document.getElementById('btn-add-item').addEventListener('click', () => openItemModal(null));
+
+    /* ---------- Drag to reorder (touch + mouse via pointer events) ---------- */
+    function orderFromDom() {
+      return [...document.querySelectorAll('#checklist-container .task-item.editing')].map((c) => c.dataset.id);
+    }
+
+    function startDrag(e, card) {
+      if (dragState) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+
+      const handle = e.currentTarget;
+      const container = document.getElementById('checklist-container');
+      try { handle.setPointerCapture(e.pointerId); } catch {}
+      card.classList.add('dragging');
+      dragState = { pointerId: e.pointerId, tab: activeTab, startOrder: orderFromDom().join('|') };
+
+      const onMove = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        ev.preventDefault();
+        const y = ev.clientY;
+        const cards = [...container.querySelectorAll('.task-item.editing')];
+        const others = cards.filter((c) => c !== card);
+        let target = others.length;
+        for (let i = 0; i < others.length; i++) {
+          const r = others[i].getBoundingClientRect();
+          if (y < r.top + r.height / 2) {
+            target = i;
+            break;
+          }
+        }
+        // Move the neighbours around the dragged card instead of the card itself:
+        // taking the card out of the page, even for a moment, cancels the drag on phones.
+        let current = cards.indexOf(card);
+        while (current > target) {
+          container.insertBefore(card.previousElementSibling, card.nextElementSibling);
+          current--;
+        }
+        while (current < target) {
+          container.insertBefore(card.nextElementSibling, card);
+          current++;
+        }
+        // Scroll the page when the finger nears the top or bottom edge.
+        const edge = 70;
+        if (y < edge) window.scrollBy(0, -12);
+        else if (y > window.innerHeight - edge) window.scrollBy(0, 12);
+      };
+
+      const onEnd = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        card.classList.remove('dragging');
+
+        const { tab, startOrder } = dragState;
+        const newOrder = orderFromDom();
+        dragState = null;
+
+        if (newOrder.join('|') !== startOrder) {
+          ensureEditableItems();
+          const list = state.items[tab];
+          const byId = new Map(list.map((i) => [i.id, i]));
+          const reordered = newOrder.map((id) => byId.get(id)).filter(Boolean);
+          list.forEach((i) => { if (!newOrder.includes(i.id)) reordered.push(i); });
+          state.items[tab] = reordered;
+          commitItems();
+        } else if (pendingRender) {
+          pendingRender = false;
+          renderAll();
+        }
+      };
+
+      // Listen on the window so the drag keeps working even if the browser drops the capture.
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    }
+
+    /* ---------- Add / edit item modal ---------- */
+    const itemModal = document.getElementById('item-modal');
+    let modalItemId = null;
+    let modalTab = 'morning';
+    let modalSched = 'all';
+    let modalDays = [];
+
+    const dayChipsEl = document.getElementById('item-day-chips');
+    DAY_LABELS.forEach((label, dayIdx) => {
+      const chip = el('button', 'day-chip', label);
+      chip.type = 'button';
+      chip.dataset.day = String(dayIdx);
+      chip.addEventListener('click', () => {
+        modalDays = modalDays.includes(dayIdx)
+          ? modalDays.filter((d) => d !== dayIdx)
+          : [...modalDays, dayIdx];
+        renderModalSchedule();
+      });
+      dayChipsEl.appendChild(chip);
+    });
+
+    document.querySelectorAll('#item-modal .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalSched = btn.dataset.sched;
+        renderModalSchedule();
+      });
+    });
+
+    function renderModalSchedule() {
+      document.querySelectorAll('#item-modal .choice-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.sched === modalSched);
+      });
+      dayChipsEl.classList.toggle('open', modalSched === 'days');
+      dayChipsEl.querySelectorAll('.day-chip').forEach((chip) => {
+        chip.classList.toggle('active', modalDays.includes(Number(chip.dataset.day)));
+      });
+    }
+
+    function findModalItem() {
+      return modalItemId ? getList(modalTab).find((i) => i.id === modalItemId) || null : null;
+    }
+
+    function openItemModal(itemId) {
+      modalItemId = itemId;
+      modalTab = activeTab;
+      const item = findModalItem();
+      const todayKey = getLocalDateKey();
+
+      document.getElementById('item-modal-title').textContent = item
+        ? 'עריכת משימה'
+        : (modalTab === 'morning' ? 'משימת בוקר חדשה' : 'משימת ערב חדשה');
+      document.getElementById('input-item-title').value = item ? item.title : '';
+      document.getElementById('input-item-sub').value = item ? item.sub : '';
+
+      modalSched = item ? (item.date ? 'today' : (item.days ? 'days' : 'all')) : 'all';
+      modalDays = item && item.days ? [...item.days] : [new Date().getDay()];
+
+      // "Today only" is for new one-off items; an existing item is hidden for today with its own button.
+      const allowTodayOnly = !item || Boolean(item.date);
+      const todayChoice = document.querySelector('#item-modal .choice-btn[data-sched="today"]');
+      todayChoice.style.display = allowTodayOnly ? '' : 'none';
+      document.querySelector('#item-modal .choice-row').style.gridTemplateColumns =
+        `repeat(${allowTodayOnly ? 3 : 2}, 1fr)`;
+
+      const skipBtn = document.getElementById('btn-skip-today');
+      const canSkip = item && !item.date && isScheduledOn(item, new Date());
+      skipBtn.style.display = canSkip ? '' : 'none';
+      if (canSkip) {
+        skipBtn.textContent = isSkippedOn(item.id, todayKey) ? 'להחזיר להיום' : 'להסתיר רק להיום';
+      }
+      document.getElementById('btn-delete-item').style.display = item ? '' : 'none';
+
+      renderModalSchedule();
+      itemModal.classList.add('open');
+      if (!item) setTimeout(() => document.getElementById('input-item-title').focus(), 60);
+    }
+
+    const closeItemModal = () => itemModal.classList.remove('open');
+    document.getElementById('btn-close-item-modal').addEventListener('click', closeItemModal);
+    itemModal.addEventListener('click', (e) => {
+      if (e.target === itemModal) closeItemModal();
+    });
+
+    function itemGoneElsewhere() {
+      closeItemModal();
+      renderChecklist();
+      showToast('המשימה כבר נמחקה במכשיר אחר');
+    }
+
+    document.getElementById('btn-save-item').addEventListener('click', () => {
+      const title = document.getElementById('input-item-title').value.trim();
+      const sub = document.getElementById('input-item-sub').value.trim();
+      if (!title) {
+        showToast('צריך לכתוב מה המשימה');
+        return;
+      }
+      if (modalSched === 'days' && modalDays.length === 0) {
+        showToast('בחרו לפחות יום אחד');
+        return;
+      }
+
+      ensureEditableItems();
+      const list = state.items[modalTab];
+      const existing = modalItemId ? list.find((i) => i.id === modalItemId) : null;
+      if (modalItemId && !existing) {
+        itemGoneElsewhere();
+        return;
+      }
+
+      const next = { id: existing ? existing.id : newItemId(), title, sub };
+      if (modalSched === 'days' && modalDays.length < 7) next.days = [...modalDays].sort();
+      if (modalSched === 'today') next.date = getLocalDateKey();
+
+      if (existing) list[list.indexOf(existing)] = next;
+      else list.push(next);
+
+      closeItemModal();
+      commitItems(existing ? 'המשימה עודכנה' : 'המשימה נוספה');
+    });
+
+    document.getElementById('btn-skip-today').addEventListener('click', () => {
+      const item = findModalItem();
+      if (!item) {
+        itemGoneElsewhere();
+        return;
+      }
+      const skip = !isSkippedOn(item.id, getLocalDateKey());
+      closeItemModal();
+      setSkipToday(item.id, skip);
+      showToast(skip ? 'הוסתר להיום בלבד. מחר זה חוזר' : 'חזר לרשימה של היום');
+    });
+
+    document.getElementById('btn-delete-item').addEventListener('click', () => {
+      const item = findModalItem();
+      if (!item) {
+        itemGoneElsewhere();
+        return;
+      }
+      if (!window.confirm(`למחוק את "${item.title}" מהרשימה לגמרי?`)) return;
+      ensureEditableItems();
+      state.items[modalTab] = state.items[modalTab].filter((i) => i.id !== item.id);
+      closeItemModal();
+      commitItems('המשימה נמחקה');
     });
 
     /* =========================================
