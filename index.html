@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <style>
     /* =========================================
-       1. THEME DESIGN TOKENS (CSS VARIABLES)
+1. THEME DESIGN TOKENS (CSS VARIABLES)
        ========================================= */
     :root {
       --bg: #f1f5f9;
@@ -135,7 +135,7 @@
     }
 
     /* =========================================
-       2. RESET & BASE LAYOUT
+2. RESET & BASE LAYOUT
        ========================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -171,7 +171,7 @@
     }
 
     /* =========================================
-       3. HEADER & THEME BAR
+3. HEADER & THEME BAR
        ========================================= */
     .top-header {
       display: flex;
@@ -289,7 +289,7 @@
     }
 
     /* =========================================
-       4. LIVE COUNTDOWN TIMER CARD
+4. LIVE COUNTDOWN TIMER CARD
        ========================================= */
     .card {
       background: var(--surface);
@@ -426,7 +426,7 @@
     }
 
     /* =========================================
-       5. SEGMENTED TABS & CHECKLIST
+5. SEGMENTED TABS & CHECKLIST
        ========================================= */
     .segmented-tabs {
       display: grid;
@@ -575,7 +575,7 @@
     }
 
     /* =========================================
-       6. WEEKLY TRACKER & REWARD CARD
+6. WEEKLY TRACKER & REWARD CARD
        ========================================= */
     .weekly-header {
       display: flex;
@@ -708,7 +708,7 @@
     }
 
     /* =========================================
-       7. MODAL & TOAST
+7. MODAL & TOAST
        ========================================= */
     .modal-backdrop {
       position: fixed;
@@ -846,7 +846,7 @@
       <div class="header-actions">
         <button id="btn-sync-status" class="sync-pill" type="button" title="חיבור משפחתי">
           <span id="sync-dot" class="sync-dot local"></span>
-          <span id="sync-label">מקומי</span>
+          <span id="sync-label">מתחבר...</span>
         </button>
         <button id="btn-share-open" class="btn-share" type="button">שתף</button>
       </div>
@@ -955,11 +955,23 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* =========================================
-       1. STATIC CHECKLIST DATA
+1. FIREBASE CONFIGURATION
+       ========================================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyD_xzg3Nooy4alOUbhoYfssMM-5XJ8CiEk",
+      authDomain: "morning-checklist-7be08.firebaseapp.com",
+      projectId: "morning-checklist-7be08",
+      storageBucket: "morning-checklist-7be08.firebasestorage.app",
+      messagingSenderId: "549639076745",
+      appId: "1:549639076745:web:b4b406c9a446f7a1577f58"
+    };
+
+    /* =========================================
+2. STATIC CHECKLIST DATA
        ========================================= */
     const MORNING_ITEMS = [
       { id: 'm1', title: 'לקום', sub: 'לצאת מהמיטה לפני שהשמיכה חוטפת אותך' },
@@ -984,18 +996,17 @@
     const TOTAL_DAILY = MORNING_ITEMS.length + EVENING_ITEMS.length; // 14
     const VALID_THEMES = ['stranger', 'wednesday', 'kupa', 'mentalist'];
     const DAY_LABELS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+    const LS_ROOM_KEY = 'family_checklist_room_code';
+    const LS_STATE_KEY = 'family_checklist_cached_state';
 
     /* =========================================
-       2. APP STATE & STORAGE
+3. APP STATE & LOCAL CACHE
        ========================================= */
     let db = null;
     let auth = null;
-    let currentUser = null;
     let unsubscribeRoom = null;
     let currentRoomCode = null;
     let isCloudConnected = false;
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
     let state = {
       theme: 'kupa',
@@ -1004,10 +1015,26 @@
       history: {} // { "YYYY-MM-DD": ["m1", "m2", ...] }
     };
 
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_STATE_KEY) || 'null');
+      if (cached && typeof cached === 'object') {
+        if (VALID_THEMES.includes(cached.theme)) state.theme = cached.theme;
+        if (typeof cached.departureTime === 'string') state.departureTime = cached.departureTime;
+        if (typeof cached.rewardTitle === 'string') state.rewardTitle = cached.rewardTitle;
+        if (cached.history && typeof cached.history === 'object') state.history = cached.history;
+      }
+    } catch {}
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LS_STATE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
     let activeTab = new Date().getHours() < 13 ? 'morning' : 'evening';
 
     /* =========================================
-       3. DATE & HELPER UTILITIES
+4. DATE & HELPER UTILITIES
        ========================================= */
     function getLocalDateKey(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -1064,6 +1091,16 @@
     }
 
     function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('הקישור הועתק! אפשר להדביק בוואטסאפ'))
+          .catch(() => legacyCopy(text));
+      } else {
+        legacyCopy(text);
+      }
+    }
+
+    function legacyCopy(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -1081,10 +1118,10 @@
     }
 
     /* =========================================
-       4. FIREBASE CLOUD SYNC
+5. FIREBASE CLOUD SYNC
        ========================================= */
     function getRoomDocRef(code) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'family_checklists', code);
+      return doc(db, 'rooms', code);
     }
 
     function updateSyncUI() {
@@ -1104,12 +1141,20 @@
     }
 
     async function pushStateToCloud(partialFields) {
-      if (!isCloudConnected || !currentUser || !currentRoomCode) return;
+      saveLocalCache();
+      if (!db || !currentRoomCode) return;
       try {
-        await updateDoc(getRoomDocRef(currentRoomCode), partialFields);
+        await updateDoc(getRoomDocRef(currentRoomCode), {
+          ...partialFields,
+          updatedAt: Date.now()
+        });
       } catch (err) {
         try {
-          await setDoc(getRoomDocRef(currentRoomCode), { ...state, ...partialFields }, { merge: true });
+          await setDoc(getRoomDocRef(currentRoomCode), {
+            ...state,
+            ...partialFields,
+            updatedAt: Date.now()
+          }, { merge: true });
         } catch (e) {
           console.error('Cloud save error:', e);
         }
@@ -1122,6 +1167,7 @@
 
       currentRoomCode = cleanCode;
       try {
+        localStorage.setItem(LS_ROOM_KEY, cleanCode);
         const url = new URL(window.location.href);
         url.searchParams.set('room', cleanCode);
         window.history.replaceState({}, '', url.toString());
@@ -1132,7 +1178,7 @@
         unsubscribeRoom = null;
       }
 
-      if (!db || !currentUser) {
+      if (!db) {
         isCloudConnected = false;
         updateSyncUI();
         return;
@@ -1169,6 +1215,7 @@
             if (data.history && typeof data.history === 'object') {
               state.history = data.history;
             }
+            saveLocalCache();
             renderAll();
           } else {
             setDoc(ref, {
@@ -1191,27 +1238,25 @@
 
     async function initFirebase() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncUI();
-          return;
-        }
-        const config = JSON.parse(__firebase_config);
-        const app = initializeApp(config);
+        const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+        // Optional anonymous sign-in (works even if Anonymous Auth is not enabled yet in Test mode)
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn('Anonymous auth not enabled (continuing in Firestore mode):', authErr.code);
         }
 
         const params = new URLSearchParams(window.location.search);
         const urlRoom = params.get('room');
+        const savedRoom = localStorage.getItem(LS_ROOM_KEY);
+
         if (urlRoom && urlRoom.trim().length >= 3) {
           await connectToRoom(urlRoom.trim().toUpperCase(), false);
+        } else if (savedRoom && savedRoom.trim().length >= 3) {
+          await connectToRoom(savedRoom.trim().toUpperCase(), false);
         } else {
           const newCode = generateRoomCode();
           await connectToRoom(newCode, true);
@@ -1224,7 +1269,7 @@
     }
 
     /* =========================================
-       5. LIVE LOCAL COUNTDOWN TIMER
+6. LIVE LOCAL COUNTDOWN TIMER
        ========================================= */
     function updateTimer() {
       const now = new Date();
@@ -1246,7 +1291,6 @@
       const pad = (n) => String(Math.floor(n)).padStart(2, '0');
 
       if (now < targetToday) {
-        // Before 06:40 departure
         const diffMs = targetToday - now;
         const totalSec = Math.max(0, Math.floor(diffMs / 1000));
         const hrs = Math.floor(totalSec / 3600);
@@ -1257,7 +1301,6 @@
         digitsEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
         digitsEl.classList.remove('is-red');
 
-        // Progress over a 60-minute morning window
         const pct = Math.min(100, Math.max(4, Math.round(((60 - Math.min(60, totalMins)) / 60) * 100)));
         fillEl.style.width = `${pct}%`;
 
@@ -1279,7 +1322,6 @@
           fillEl.style.backgroundColor = 'var(--status-red)';
         }
       } else if (now >= targetToday && now <= lateCutoff) {
-        // Between 06:40 and 08:30
         const lateMins = Math.floor((now - targetToday) / 60000);
         pillEl.className = 'timer-status-pill is-red';
         pillEl.textContent = `עברנו את ${state.departureTime}`;
@@ -1289,7 +1331,6 @@
         fillEl.style.width = '100%';
         fillEl.style.backgroundColor = 'var(--status-red)';
       } else {
-        // After 08:30 -> countdown to tomorrow's departure
         const tomorrowTarget = new Date(targetToday);
         tomorrowTarget.setDate(tomorrowTarget.getDate() + 1);
         const diffMs = tomorrowTarget - now;
@@ -1309,7 +1350,7 @@
     }
 
     /* =========================================
-       6. RENDER UI
+7. RENDER UI
        ========================================= */
     function applyThemeUI() {
       document.body.setAttribute('data-theme', state.theme);
@@ -1415,7 +1456,7 @@
     }
 
     /* =========================================
-       7. USER ACTIONS
+8. USER ACTIONS
        ========================================= */
     function toggleItem(itemId) {
       const todayKey = getLocalDateKey();
@@ -1529,7 +1570,7 @@
     });
 
     /* =========================================
-       8. BOOTSTRAP
+9. BOOTSTRAP
        ========================================= */
     document.getElementById('today-date-label').textContent = formatHebrewDate();
     renderAll();
