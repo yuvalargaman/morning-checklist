@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- Only Google's Firebase and font servers may load code or receive data. 'unsafe-inline' stays because the
+       app is one file with inline script and styles; list item text is never inserted as HTML. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com; frame-src https://morning-checklist-7be08.firebaseapp.com; img-src 'self' data: https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>לו״ז בוקר וערב</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1102,7 +1105,7 @@
       <div style="border-top: 1px solid var(--border); padding-top: 12px;">
         <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">יש לך כבר קוד? התחברו ללוח קיים:</div>
         <div class="join-row">
-          <input id="input-join-code" type="text" class="text-input" maxlength="5" placeholder="קוד בן 5 תווים" style="text-transform: uppercase; direction: ltr; text-align: center;" />
+          <input id="input-join-code" type="text" class="text-input" maxlength="20" placeholder="הקוד מהקישור" style="text-transform: uppercase; direction: ltr; text-align: center;" />
           <button id="btn-join-room" type="button" class="btn-save-small">התחבר</button>
         </div>
       </div>
@@ -1314,13 +1317,22 @@
       }
     }
 
+    // 10 characters from 32 = about 10^15 codes, from the browser's secure random source.
+    // 32 divides 256, so byte % 32 is unbiased.
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes = new Uint8Array(10);
+      crypto.getRandomValues(bytes);
       let out = '';
-      for (let i = 0; i < 5; i++) {
-        out += chars[Math.floor(Math.random() * chars.length)];
-      }
+      bytes.forEach((b) => { out += chars[b % chars.length]; });
       return out;
+    }
+
+    // Room codes are letters and digits only (old rooms have 5, new ones 10).
+    // Anything else, like a slash in a doctored link, is rejected.
+    function normalizeRoomCode(raw) {
+      const code = String(raw || '').trim().toUpperCase().replace(/[\s-]/g, '');
+      return /^[A-Z0-9]{3,20}$/.test(code) ? code : null;
     }
 
     function showToast(msg) {
@@ -1422,7 +1434,7 @@
     }
 
     async function connectToRoom(code, createIfMissing = false) {
-      const cleanCode = String(code || '').trim().toUpperCase();
+      const cleanCode = normalizeRoomCode(code);
       if (!cleanCode) return;
 
       currentRoomCode = cleanCode;
@@ -1507,13 +1519,13 @@
         }
 
         const params = new URLSearchParams(window.location.search);
-        const urlRoom = params.get('room');
-        const savedRoom = localStorage.getItem(LS_ROOM_KEY);
+        const urlRoom = normalizeRoomCode(params.get('room'));
+        const savedRoom = normalizeRoomCode(localStorage.getItem(LS_ROOM_KEY));
 
-        if (urlRoom && urlRoom.trim().length >= 3) {
-          await connectToRoom(urlRoom.trim().toUpperCase(), false);
-        } else if (savedRoom && savedRoom.trim().length >= 3) {
-          await connectToRoom(savedRoom.trim().toUpperCase(), false);
+        if (urlRoom) {
+          await connectToRoom(urlRoom, false);
+        } else if (savedRoom) {
+          await connectToRoom(savedRoom, false);
         } else {
           const newCode = generateRoomCode();
           await connectToRoom(newCode, true);
@@ -1911,9 +1923,9 @@
 
     document.getElementById('btn-join-room').addEventListener('click', async () => {
       const input = document.getElementById('input-join-code');
-      const code = input.value.trim().toUpperCase();
-      if (code.length < 3) {
-        showToast('נא להזין קוד תקין');
+      const code = normalizeRoomCode(input.value);
+      if (!code) {
+        showToast('נא להזין קוד תקין (אותיות ומספרים)');
         return;
       }
       await connectToRoom(code, false);
