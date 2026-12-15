@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>לו״ז בוקר וערב</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       1. THEME DESIGN TOKENS (CSS VARIABLES)
+       ========================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-fg: #ffffff;
+      --badge-bg: #facc15;
+      --badge-fg: #0f172a;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --timer-glow: none;
+      --status-green: #16a34a;
+      --status-amber: #d97706;
+      --status-red: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --body-texture:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      --body-texture-size: 28px 28px;
+    }
+
+    /* Theme 1: Stranger Things */
+    body[data-theme="stranger"] {
+      --bg: #0b0d14;
+      --surface: #141824;
+      --surface-2: #1e2436;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #2a3248;
+      --accent: #e50914;
+      --accent-fg: #ffffff;
+      --badge-bg: rgba(229, 9, 20, 0.18);
+      --badge-fg: #ff6b72;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      --timer-glow: 0 0 14px rgba(229, 9, 20, 0.55);
+      --status-green: #22c55e;
+      --status-amber: #f59e0b;
+      --status-red: #ff2a38;
+      --body-texture: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      --body-texture-size: 100% 4px;
+    }
+
+    /* Theme 2: Wednesday */
+    body[data-theme="wednesday"] {
+      --bg: #0e0d12;
+      --surface: #191622;
+      --surface-2: #242031;
+      --text: #f5f3ff;
+      --text-muted: #a1a1aa;
+      --border: #312b42;
+      --accent: #a78bfa;
+      --accent-fg: #0e0d12;
+      --badge-bg: rgba(167, 139, 250, 0.18);
+      --badge-fg: #ddd6fe;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      --timer-glow: none;
+      --status-green: #34d399;
+      --status-amber: #fbbf24;
+      --status-red: #f87171;
+      --body-texture: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.05) 0px,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 1px,
+        transparent 22px
+      );
+      --body-texture-size: 22px 100%;
+    }
+
+    /* Theme 3: קופה ראשית */
+    body[data-theme="kupa"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-fg: #ffffff;
+      --badge-bg: #facc15;
+      --badge-fg: #0f172a;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --timer-glow: none;
+      --status-green: #16a34a;
+      --status-amber: #d97706;
+      --status-red: #dc2626;
+      --body-texture:
+        linear-gradient(90deg, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+      --body-texture-size: 28px 28px;
+    }
+
+    /* Theme 4: המנטליסט */
+    body[data-theme="mentalist"] {
+      --bg: #f4efe6;
+      --surface: #fffdf9;
+      --surface-2: #eae2d3;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #d6cfc2;
+      --accent: #991b1b;
+      --accent-fg: #ffffff;
+      --badge-bg: rgba(153, 27, 27, 0.12);
+      --badge-fg: #991b1b;
+      --shadow: 0 2px 12px rgba(28, 25, 23, 0.07);
+      --timer-glow: none;
+      --status-green: #15803d;
+      --status-amber: #b45309;
+      --status-red: #b91c1c;
+      --body-texture: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 1px);
+      --body-texture-size: 18px 18px;
+    }
+
+    /* =========================================
+       2. RESET & BASE LAYOUT
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--body-texture);
+      background-size: var(--body-texture-size);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================
+       3. HEADER & THEME BAR
+       ========================================= */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .app-date {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .sync-pill:active {
+      transform: scale(0.96);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-green);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.local {
+      background: var(--status-amber);
+    }
+
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .btn-share:active {
+      transform: scale(0.96);
+    }
+
+    /* 4-Pill Theme Selector */
+    .theme-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.18s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================
+       4. LIVE COUNTDOWN TIMER CARD
+       ========================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .timer-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+    }
+
+    .timer-status-pill.is-green {
+      background: rgba(22, 163, 74, 0.15);
+      color: var(--status-green);
+    }
+    .timer-status-pill.is-amber {
+      background: rgba(217, 119, 6, 0.16);
+      color: var(--status-amber);
+    }
+    .timer-status-pill.is-red {
+      background: rgba(220, 38, 38, 0.16);
+      color: var(--status-red);
+    }
+
+    .btn-edit-time {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .timer-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-digits {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: right;
+      color: var(--text);
+      text-shadow: var(--timer-glow);
+    }
+
+    .timer-digits.is-red {
+      color: var(--status-red);
+    }
+
+    .timer-subtext {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--status-green);
+      transition: width 0.5s ease, background-color 0.3s ease;
+    }
+
+    .inline-time-editor {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .inline-time-editor.open {
+      display: flex;
+    }
+
+    .time-input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .btn-save-small {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       5. SEGMENTED TABS & CHECKLIST
+       ========================================= */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-count {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+    }
+
+    .celebration-banner {
+      display: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .celebration-banner.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .checklist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 60px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .task-item:active {
+      transform: scale(0.985);
+    }
+
+    .task-item.checked {
+      opacity: 0.62;
+      border-color: var(--border);
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg);
+      color: transparent;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-item.checked .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      transform: scale(1.06);
+    }
+
+    .task-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      transition: text-decoration 0.2s ease;
+    }
+
+    .task-item.checked .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-sub {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* =========================================
+       6. WEEKLY TRACKER & REWARD CARD
+       ========================================= */
+    .weekly-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .weekly-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .weekly-points-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 2px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .day-col.today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .day-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .day-col.today .day-label {
+      color: var(--accent);
+    }
+
+    .day-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .day-dot.partial {
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+    }
+
+    .day-dot.complete {
+      background: var(--status-green);
+      color: #ffffff;
+    }
+
+    .reward-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .reward-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reward-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .reward-value {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .inline-reward-editor {
+      display: none;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .inline-reward-editor.open {
+      display: flex;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* =========================================
+       7. MODAL & TOAST
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .btn-close {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .room-code-box {
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .room-code-big {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      direction: ltr;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .btn-full.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="kupa">
+
+  <div class="app-shell">
+    <!-- 1. TOP COMPACT HEADER -->
+    <header class="top-header">
+      <div class="brand-group">
+        <h1 class="app-title">לו״ז בוקר וערב</h1>
+        <span id="today-date-label" class="app-date"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sync-status" class="sync-pill" type="button" title="חיבור משפחתי">
+          <span id="sync-dot" class="sync-dot local"></span>
+          <span id="sync-label">מקומי</span>
+        </button>
+        <button id="btn-share-open" class="btn-share" type="button">שתף</button>
+      </div>
+    </header>
+
+    <!-- 2. 4-PILL THEME SELECTOR -->
+    <nav class="theme-bar" aria-label="בחירת ערכת נושא">
+      <button type="button" class="theme-btn" data-theme-choice="stranger">Stranger Things</button>
+      <button type="button" class="theme-btn" data-theme-choice="wednesday">Wednesday</button>
+      <button type="button" class="theme-btn active" data-theme-choice="kupa">קופה ראשית</button>
+      <button type="button" class="theme-btn" data-theme-choice="mentalist">המנטליסט</button>
+    </nav>
+
+    <!-- 3. LIVE LOCAL COUNTDOWN TIMER CARD -->
+    <section class="card" aria-label="טיימר יציאה מהבית">
+      <div class="timer-top">
+        <span id="timer-status-pill" class="timer-status-pill is-green">יציאה ב-06:40</span>
+        <button id="btn-toggle-time-edit" class="btn-edit-time" type="button">ערוך שעה</button>
+      </div>
+      <div class="timer-main">
+        <div id="timer-digits" class="timer-digits">00:00:00</div>
+      </div>
+      <div id="timer-subtext" class="timer-subtext">טוען שעון מקומי...</div>
+      <div class="progress-track">
+        <div id="timer-progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="inline-time-editor" class="inline-time-editor">
+        <input id="input-departure-time" type="time" class="time-input" value="06:40" />
+        <button id="btn-save-time" type="button" class="btn-save-small">שמור שעה</button>
+      </div>
+    </section>
+
+    <!-- 4. MORNING / EVENING SEGMENTED TABS -->
+    <div class="segmented-tabs" role="tablist">
+      <button id="tab-morning" type="button" class="tab-btn active" role="tab">
+        <span>☀️ בוקר</span>
+        <span id="count-morning" class="tab-count">0/9</span>
+      </button>
+      <button id="tab-evening" type="button" class="tab-btn" role="tab">
+        <span>🌙 ערב</span>
+        <span id="count-evening" class="tab-count">0/5</span>
+      </button>
+    </div>
+
+    <!-- CELEBRATION BANNER (100% SHIFT COMPLETE) -->
+    <div id="celebration-banner" class="celebration-banner"></div>
+
+    <!-- CHECKLIST STACK -->
+    <main id="checklist-container" class="checklist-stack"></main>
+
+    <!-- 5. COMPACT WEEKLY TRACKER & REWARD CARD -->
+    <section class="card" aria-label="מעקב שבועי ופרס">
+      <div class="weekly-header">
+        <span class="weekly-title">מעקב שבועי (א׳–ש׳)</span>
+        <span id="weekly-points-badge" class="weekly-points-badge">0 נק׳ השבוע</span>
+      </div>
+
+      <div id="weekly-days-grid" class="days-grid"></div>
+
+      <div class="reward-row">
+        <div class="reward-text-wrap">
+          <span class="reward-label">🏆 פרס שבועי</span>
+          <span id="reward-display" class="reward-value">לבחור סרט + פיצה</span>
+        </div>
+        <button id="btn-toggle-reward-edit" type="button" class="btn-edit-time">ערוך</button>
+      </div>
+
+      <div id="inline-reward-editor" class="inline-reward-editor">
+        <input id="input-reward-text" type="text" class="text-input" maxlength="60" placeholder="למשל: סרט + פיצה" />
+        <button id="btn-save-reward" type="button" class="btn-save-small">שמור</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- FAMILY SHARE / SYNC MODAL -->
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-share-title" class="modal-title">שיתוף וסנכרון משפחתי</h2>
+        <button id="btn-close-modal" type="button" class="btn-close" aria-label="סגור">✕</button>
+      </div>
+
+      <div class="room-code-box">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">קוד הלוח המשפחתי</div>
+        <div id="modal-room-code" class="room-code-big">-----</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-copy-whatsapp" type="button" class="btn-full primary">העתק קישור לשליחה בוואטסאפ</button>
+        <button id="btn-create-room" type="button" class="btn-full">צור קוד משפחה חדש</button>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">יש לך כבר קוד? התחברו ללוח קיים:</div>
+        <div class="join-row">
+          <input id="input-join-code" type="text" class="text-input" maxlength="5" placeholder="קוד בן 5 תווים" style="text-transform: uppercase; direction: ltr; text-align: center;" />
+          <button id="btn-join-room" type="button" class="btn-save-small">התחבר</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================
+       1. STATIC CHECKLIST DATA
+       ========================================= */
+    const MORNING_ITEMS = [
+      { id: 'm1', title: 'לקום', sub: 'לצאת מהמיטה לפני שהשמיכה חוטפת אותך' },
+      { id: 'm2', title: 'להתלבש', sub: 'בגדים אמיתיים, לא פיג׳מה סודית' },
+      { id: 'm3', title: 'לאכול', sub: 'למלא דלק לפני שהבטן מתלוננת' },
+      { id: 'm4', title: 'לצחצח שיניים', sub: 'להעיף את טעם האתמול' },
+      { id: 'm5', title: 'לארגן מזון', sub: 'קופסה או חטיף, לא לגלות בצהריים שאין כלום' },
+      { id: 'm6', title: 'לוודא שיש מפתח מהבית בתיק', sub: 'שלא תיתקעי מול דלת נעולה' },
+      { id: 'm7', title: 'לכבות מזגן או מאוורר', sub: 'לא מקררים את כל השכונה' },
+      { id: 'm8', title: 'לקחת טלפון', sub: 'שלא יישאר לשמור על המיטה' },
+      { id: 'm9', title: 'לוודא שאין חתולה בחדר', sub: 'אין חתולה בהסתננות' }
+    ];
+
+    const EVENING_ITEMS = [
+      { id: 'e1', title: 'לארגן תיק למחר', sub: 'שהבוקר לא יהיה מרוץ מכשולים' },
+      { id: 'e2', title: 'לוודא שאין מטלות לא סגורות', sub: 'בלי זנבות פתוחים בראש' },
+      { id: 'e3', title: 'לצחצח שיניים', sub: 'תחנה אחרונה לפני הכרית' },
+      { id: 'e4', title: 'להתקלח', sub: 'לשטוף את היום' },
+      { id: 'e5', title: 'ללכת לישון', sub: 'לכבות אורות לפני שהמחר מתחיל' }
+    ];
+
+    const TOTAL_DAILY = MORNING_ITEMS.length + EVENING_ITEMS.length; // 14
+    const VALID_THEMES = ['stranger', 'wednesday', 'kupa', 'mentalist'];
+    const DAY_LABELS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+
+    /* =========================================
+       2. APP STATE & STORAGE
+       ========================================= */
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let currentRoomCode = null;
+    let isCloudConnected = false;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    let state = {
+      theme: 'kupa',
+      departureTime: '06:40',
+      rewardTitle: 'לבחור סרט + פיצה',
+      history: {} // { "YYYY-MM-DD": ["m1", "m2", ...] }
+    };
+
+    let activeTab = new Date().getHours() < 13 ? 'morning' : 'evening';
+
+    /* =========================================
+       3. DATE & HELPER UTILITIES
+       ========================================= */
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentWeekDates() {
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0 = Sunday
+      const sunday = new Date(now);
+      sunday.setDate(now.getDate() - dayOfWeek);
+      sunday.setHours(0, 0, 0, 0);
+
+      const todayKey = getLocalDateKey(now);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(sunday);
+        d.setDate(sunday.getDate() + i);
+        const key = getLocalDateKey(d);
+        list.push({ label: DAY_LABELS[i], key, isToday: key === todayKey });
+      }
+      return list;
+    }
+
+    function formatHebrewDate() {
+      try {
+        return new Intl.DateTimeFormat('he-IL', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        }).format(new Date());
+      } catch {
+        return getLocalDateKey();
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('הקישור הועתק! אפשר להדביק בוואטסאפ');
+      } catch {
+        showToast('לא הצלחתי להעתיק אוטומטית');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* =========================================
+       4. FIREBASE CLOUD SYNC
+       ========================================= */
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'family_checklists', code);
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const modalCode = document.getElementById('modal-room-code');
+
+      if (isCloudConnected && currentRoomCode) {
+        dot.classList.remove('local');
+        label.textContent = currentRoomCode;
+        modalCode.textContent = currentRoomCode;
+      } else {
+        dot.classList.add('local');
+        label.textContent = currentRoomCode || 'מקומי';
+        modalCode.textContent = currentRoomCode || 'מקומי';
+      }
+    }
+
+    async function pushStateToCloud(partialFields) {
+      if (!isCloudConnected || !currentUser || !currentRoomCode) return;
+      try {
+        await updateDoc(getRoomDocRef(currentRoomCode), partialFields);
+      } catch (err) {
+        try {
+          await setDoc(getRoomDocRef(currentRoomCode), { ...state, ...partialFields }, { merge: true });
+        } catch (e) {
+          console.error('Cloud save error:', e);
+        }
+      }
+    }
+
+    async function connectToRoom(code, createIfMissing = false) {
+      const cleanCode = String(code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+
+      currentRoomCode = cleanCode;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', cleanCode);
+        window.history.replaceState({}, '', url.toString());
+      } catch {}
+
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      if (!db || !currentUser) {
+        isCloudConnected = false;
+        updateSyncUI();
+        return;
+      }
+
+      const ref = getRoomDocRef(cleanCode);
+      if (createIfMissing) {
+        try {
+          await setDoc(ref, {
+            theme: state.theme,
+            departureTime: state.departureTime,
+            rewardTitle: state.rewardTitle,
+            history: state.history,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error('Create room error:', err);
+        }
+      }
+
+      unsubscribeRoom = onSnapshot(
+        ref,
+        (snap) => {
+          isCloudConnected = true;
+          if (snap.exists()) {
+            const data = snap.data();
+            if (VALID_THEMES.includes(data.theme)) state.theme = data.theme;
+            if (typeof data.departureTime === 'string' && /^\d{2}:\d{2}$/.test(data.departureTime)) {
+              state.departureTime = data.departureTime;
+            }
+            if (typeof data.rewardTitle === 'string' && data.rewardTitle.trim()) {
+              state.rewardTitle = data.rewardTitle.trim();
+            }
+            if (data.history && typeof data.history === 'object') {
+              state.history = data.history;
+            }
+            renderAll();
+          } else {
+            setDoc(ref, {
+              theme: state.theme,
+              departureTime: state.departureTime,
+              rewardTitle: state.rewardTitle,
+              history: state.history,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+          }
+          updateSyncUI();
+        },
+        (err) => {
+          console.error('onSnapshot error:', err);
+          isCloudConnected = false;
+          updateSyncUI();
+        }
+      );
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncUI();
+          return;
+        }
+        const config = JSON.parse(__firebase_config);
+        const app = initializeApp(config);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom && urlRoom.trim().length >= 3) {
+          await connectToRoom(urlRoom.trim().toUpperCase(), false);
+        } else {
+          const newCode = generateRoomCode();
+          await connectToRoom(newCode, true);
+        }
+      } catch (err) {
+        console.error('Firebase init fallback:', err);
+        isCloudConnected = false;
+        updateSyncUI();
+      }
+    }
+
+    /* =========================================
+       5. LIVE LOCAL COUNTDOWN TIMER
+       ========================================= */
+    function updateTimer() {
+      const now = new Date();
+      const [hStr, mStr] = (state.departureTime || '06:40').split(':');
+      const targetH = parseInt(hStr, 10) || 6;
+      const targetM = parseInt(mStr, 10) || 40;
+
+      const targetToday = new Date(now);
+      targetToday.setHours(targetH, targetM, 0, 0);
+
+      const lateCutoff = new Date(now);
+      lateCutoff.setHours(8, 30, 0, 0);
+
+      const pillEl = document.getElementById('timer-status-pill');
+      const digitsEl = document.getElementById('timer-digits');
+      const subEl = document.getElementById('timer-subtext');
+      const fillEl = document.getElementById('timer-progress-fill');
+
+      const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+
+      if (now < targetToday) {
+        // Before 06:40 departure
+        const diffMs = targetToday - now;
+        const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const totalMins = diffMs / 60000;
+
+        digitsEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+        digitsEl.classList.remove('is-red');
+
+        // Progress over a 60-minute morning window
+        const pct = Math.min(100, Math.max(4, Math.round(((60 - Math.min(60, totalMins)) / 60) * 100)));
+        fillEl.style.width = `${pct}%`;
+
+        if (totalMins > 25) {
+          pillEl.className = 'timer-status-pill is-green';
+          pillEl.textContent = `יציאה ב-${state.departureTime} • יש זמן`;
+          subEl.textContent = 'קצב מעולה — אפשר להתארגן ברוגע';
+          fillEl.style.backgroundColor = 'var(--status-green)';
+        } else if (totalMins >= 10) {
+          pillEl.className = 'timer-status-pill is-amber';
+          pillEl.textContent = `יציאה ב-${state.departureTime} • להאיץ קצב`;
+          subEl.textContent = 'זמן טוב לסגור תיק, מפתח ונעליים';
+          fillEl.style.backgroundColor = 'var(--status-amber)';
+        } else {
+          pillEl.className = 'timer-status-pill is-red';
+          pillEl.textContent = `יציאה ב-${state.departureTime} • ספרינט!`;
+          subEl.textContent = 'פחות מ-10 דקות — לוודא שאין חתולה בחדר ולצאת!';
+          digitsEl.classList.add('is-red');
+          fillEl.style.backgroundColor = 'var(--status-red)';
+        }
+      } else if (now >= targetToday && now <= lateCutoff) {
+        // Between 06:40 and 08:30
+        const lateMins = Math.floor((now - targetToday) / 60000);
+        pillEl.className = 'timer-status-pill is-red';
+        pillEl.textContent = `עברנו את ${state.departureTime}`;
+        digitsEl.textContent = `+${lateMins} דק׳`;
+        digitsEl.classList.add('is-red');
+        subEl.textContent = 'יאללה, טיל החוצה!';
+        fillEl.style.width = '100%';
+        fillEl.style.backgroundColor = 'var(--status-red)';
+      } else {
+        // After 08:30 -> countdown to tomorrow's departure
+        const tomorrowTarget = new Date(targetToday);
+        tomorrowTarget.setDate(tomorrowTarget.getDate() + 1);
+        const diffMs = tomorrowTarget - now;
+        const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        pillEl.className = 'timer-status-pill is-green';
+        pillEl.textContent = `היציאה הבאה מחר ב-${state.departureTime}`;
+        digitsEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+        digitsEl.classList.remove('is-red');
+        subEl.textContent = 'הבוקר עבר — בערב מכינים תיק ומצילים את מחר';
+        fillEl.style.width = '100%';
+        fillEl.style.backgroundColor = 'var(--accent)';
+      }
+    }
+
+    /* =========================================
+       6. RENDER UI
+       ========================================= */
+    function applyThemeUI() {
+      document.body.setAttribute('data-theme', state.theme);
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === state.theme);
+      });
+    }
+
+    function renderChecklist() {
+      const todayKey = getLocalDateKey();
+      const checkedToday = Array.isArray(state.history[todayKey]) ? state.history[todayKey] : [];
+
+      const morningDone = MORNING_ITEMS.filter((i) => checkedToday.includes(i.id)).length;
+      const eveningDone = EVENING_ITEMS.filter((i) => checkedToday.includes(i.id)).length;
+
+      document.getElementById('count-morning').textContent = `${morningDone}/${MORNING_ITEMS.length}`;
+      document.getElementById('count-evening').textContent = `${eveningDone}/${EVENING_ITEMS.length}`;
+
+      document.getElementById('tab-morning').classList.toggle('active', activeTab === 'morning');
+      document.getElementById('tab-evening').classList.toggle('active', activeTab === 'evening');
+
+      const items = activeTab === 'morning' ? MORNING_ITEMS : EVENING_ITEMS;
+      const doneCount = activeTab === 'morning' ? morningDone : eveningDone;
+
+      const banner = document.getElementById('celebration-banner');
+      if (doneCount === items.length) {
+        banner.textContent = activeTab === 'morning'
+          ? '🎉 אלופה! סיימת את כל משימות הבוקר!'
+          : '🌙 לילה טוב! סגרת את כל משימות הערב!';
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const isChecked = checkedToday.includes(item.id);
+        const card = document.createElement('div');
+        card.className = `task-item${isChecked ? ' checked' : ''}`;
+        card.setAttribute('role', 'checkbox');
+        card.setAttribute('aria-checked', String(isChecked));
+
+        card.innerHTML = `
+          <div class="check-circle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="task-text">
+            <div class="task-title">${idx + 1}. ${item.title}</div>
+            <div class="task-sub">${item.sub}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => toggleItem(item.id));
+        container.appendChild(card);
+      });
+    }
+
+    function renderWeekly() {
+      const week = getCurrentWeekDates();
+      const grid = document.getElementById('weekly-days-grid');
+      grid.innerHTML = '';
+
+      let totalPoints = 0;
+
+      week.forEach((day) => {
+        const arr = Array.isArray(state.history[day.key]) ? state.history[day.key] : [];
+        const pts = arr.length;
+        totalPoints += pts;
+
+        const col = document.createElement('div');
+        col.className = `day-col${day.isToday ? ' today' : ''}`;
+
+        let dotClass = 'day-dot';
+        let dotText = '·';
+        if (pts >= TOTAL_DAILY) {
+          dotClass += ' complete';
+          dotText = '✓';
+        } else if (pts > 0) {
+          dotClass += ' partial';
+          dotText = String(pts);
+        }
+
+        col.innerHTML = `
+          <span class="day-label">${day.label}</span>
+          <span class="${dotClass}">${dotText}</span>
+        `;
+        grid.appendChild(col);
+      });
+
+      document.getElementById('weekly-points-badge').textContent = `${totalPoints} נק׳ השבוע`;
+      document.getElementById('reward-display').textContent = state.rewardTitle;
+    }
+
+    function renderAll() {
+      applyThemeUI();
+      renderChecklist();
+      renderWeekly();
+      updateTimer();
+    }
+
+    /* =========================================
+       7. USER ACTIONS
+       ========================================= */
+    function toggleItem(itemId) {
+      const todayKey = getLocalDateKey();
+      const current = Array.isArray(state.history[todayKey]) ? [...state.history[todayKey]] : [];
+      const idx = current.indexOf(itemId);
+      if (idx >= 0) {
+        current.splice(idx, 1);
+      } else {
+        current.push(itemId);
+      }
+      state.history[todayKey] = current;
+      renderChecklist();
+      renderWeekly();
+      pushStateToCloud({ [`history.${todayKey}`]: current });
+    }
+
+    // Theme switching
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTheme = btn.dataset.themeChoice;
+        if (!VALID_THEMES.includes(nextTheme)) return;
+        state.theme = nextTheme;
+        applyThemeUI();
+        pushStateToCloud({ theme: nextTheme });
+      });
+    });
+
+    // Tabs switching
+    document.getElementById('tab-morning').addEventListener('click', () => {
+      activeTab = 'morning';
+      renderChecklist();
+    });
+    document.getElementById('tab-evening').addEventListener('click', () => {
+      activeTab = 'evening';
+      renderChecklist();
+    });
+
+    // Inline Departure Time Editor
+    document.getElementById('btn-toggle-time-edit').addEventListener('click', () => {
+      const editor = document.getElementById('inline-time-editor');
+      document.getElementById('input-departure-time').value = state.departureTime;
+      editor.classList.toggle('open');
+    });
+
+    document.getElementById('btn-save-time').addEventListener('click', () => {
+      const val = document.getElementById('input-departure-time').value;
+      if (/^\d{2}:\d{2}$/.test(val)) {
+        state.departureTime = val;
+        document.getElementById('inline-time-editor').classList.remove('open');
+        updateTimer();
+        pushStateToCloud({ departureTime: val });
+        showToast(`שעת היציאה עודכנה ל-${val}`);
+      }
+    });
+
+    // Inline Reward Editor
+    document.getElementById('btn-toggle-reward-edit').addEventListener('click', () => {
+      const editor = document.getElementById('inline-reward-editor');
+      document.getElementById('input-reward-text').value = state.rewardTitle;
+      editor.classList.toggle('open');
+    });
+
+    document.getElementById('btn-save-reward').addEventListener('click', () => {
+      const val = document.getElementById('input-reward-text').value.trim();
+      if (!val) return;
+      state.rewardTitle = val;
+      document.getElementById('inline-reward-editor').classList.remove('open');
+      renderWeekly();
+      pushStateToCloud({ rewardTitle: val });
+      showToast('הפרס השבועי עודכן!');
+    });
+
+    // Share / Family Sync Modal
+    const shareModal = document.getElementById('share-modal');
+    const openModal = () => {
+      updateSyncUI();
+      shareModal.classList.add('open');
+    };
+    const closeModal = () => shareModal.classList.remove('open');
+
+    document.getElementById('btn-share-open').addEventListener('click', openModal);
+    document.getElementById('btn-sync-status').addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) closeModal();
+    });
+
+    document.getElementById('btn-copy-whatsapp').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      if (currentRoomCode) url.searchParams.set('room', currentRoomCode);
+      copyTextFallback(url.toString());
+    });
+
+    document.getElementById('btn-create-room').addEventListener('click', async () => {
+      const code = generateRoomCode();
+      await connectToRoom(code, true);
+      showToast(`נוצר לוח משפחתי חדש: ${code}`);
+    });
+
+    document.getElementById('btn-join-room').addEventListener('click', async () => {
+      const input = document.getElementById('input-join-code');
+      const code = input.value.trim().toUpperCase();
+      if (code.length < 3) {
+        showToast('נא להזין קוד תקין');
+        return;
+      }
+      await connectToRoom(code, false);
+      input.value = '';
+      closeModal();
+      showToast(`התחברתם ללוח ${code}`);
+    });
+
+    /* =========================================
+       8. BOOTSTRAP
+       ========================================= */
+    document.getElementById('today-date-label').textContent = formatHebrewDate();
+    renderAll();
+    setInterval(updateTimer, 1000);
+    initFirebase();
+  </script>
+</body>
+</html>
